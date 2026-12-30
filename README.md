@@ -49,3 +49,7 @@ The site has no Rustic server. `web/src/hosted.ts` replaces it: lessons are plai
 
     npm --prefix web run build:hosted
     npx firebase deploy --only hosting --project rustic-olateju
+
+## License
+
+[MIT](LICENSE)

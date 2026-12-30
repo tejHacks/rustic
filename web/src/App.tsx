@@ -23,7 +23,9 @@ export function App() {
   const [lessons, setLessons] = useState<Lesson[]>([])
   const [problem, setProblem] = useState('')
   const [done, setDone] = useStored<string[]>('rustic:done', [])
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false) // phones
+  const [folded, setFolded] = useStored('rustic:folded', false) // wider screens
+  const [closed, setClosed] = useStored<string[]>('rustic:closed', [])
   const main = useRef<HTMLElement>(null)
   const page = useHash()
 
@@ -44,6 +46,12 @@ export function App() {
     if (title) document.title = `${title} · Rustic`
     main.current?.scrollTo(0, 0)
   }, [title])
+
+  // Moving to a page in a closed topic opens it, so you can see where you are.
+  const topic = project ? 'Projects' : shown?.stage
+  useEffect(() => {
+    if (topic && closed.includes(topic)) setClosed(closed.filter((t) => t !== topic))
+  }, [current])
 
   if (problem) {
     return (
@@ -67,8 +75,22 @@ export function App() {
     </li>
   )
 
+  const group = (name: string, list: React.ReactNode) => (
+    <details key={name} open={!closed.includes(name)}>
+      <summary
+        onClick={(e) => {
+          e.preventDefault() // React keeps track of what's open, not the browser
+          setClosed(closed.includes(name) ? closed.filter((t) => t !== name) : [...closed, name])
+        }}
+      >
+        <h2>{name}</h2>
+      </summary>
+      {list}
+    </details>
+  )
+
   return (
-    <div className="app">
+    <div className={folded ? 'app folded' : 'app'}>
       <header className="side">
         <div className="brand">
           <img src="/icon.svg" alt="" width="28" height="28" />
@@ -76,26 +98,26 @@ export function App() {
           <button className="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
             {menuOpen ? 'Close' : 'Lessons'}
           </button>
+          <button className="fold" aria-expanded={!folded} aria-label="Lessons" title={folded ? 'Show lessons' : 'Hide lessons'} onClick={() => setFolded(!folded)}>
+            ☰
+          </button>
         </div>
         <nav className={menuOpen ? 'open' : ''} aria-label="Lessons and projects">
           <label className="progress">
             {finished} of {lessons.length} lessons run
             <progress value={finished} max={lessons.length} />
           </label>
-          {[...new Set(lessons.map((l) => l.stage))].map((stage) => (
-            <section key={stage}>
-              <h2>{stage}</h2>
+          {[...new Set(lessons.map((l) => l.stage))].map((stage) =>
+            group(
+              stage,
               <ol>
                 {lessons
                   .filter((l) => l.stage === stage)
                   .map((l) => link(l.id, l.title, done.includes(l.id) && <span className="tick" aria-label="done">✓</span>))}
-              </ol>
-            </section>
-          ))}
-          <section>
-            <h2>Projects</h2>
-            <ul>{PROJECTS.map((p) => link(p.id, p.title, <small>{p.note}</small>))}</ul>
-          </section>
+              </ol>,
+            ),
+          )}
+          {group('Projects', <ul>{PROJECTS.map((p) => link(p.id, p.title, <small>{p.note}</small>))}</ul>)}
         </nav>
       </header>
       <main ref={main}>

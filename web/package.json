@@ -1,6 +1,7 @@
 {
   "name": "rustic-web",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "wasm": "cargo build -p life --release --target wasm32-unknown-unknown && cp ../target/wasm32-unknown-unknown/release/life.wasm public/life.wasm",

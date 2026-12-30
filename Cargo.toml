@@ -5,6 +5,7 @@ members = ["server", "projects/life", "projects/seek"]
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
 
 [profile.release]
 lto = true

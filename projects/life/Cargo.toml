@@ -2,6 +2,7 @@
 name = "life"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 
 [lib]
 # cdylib becomes the .wasm file; rlib lets `cargo test` use it as normal Rust.

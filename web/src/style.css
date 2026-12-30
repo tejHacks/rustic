@@ -46,8 +46,15 @@ button.primary { background: var(--rust); border-color: var(--rust); color: var(
 .side { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 0.6rem; padding: 1rem 1.25rem; font-size: 1.15rem; }
 .menu { display: none; margin-left: auto; }
-.side nav { overflow-y: auto; padding: 0 0.75rem 2rem; display: grid; gap: 1.25rem; align-content: start; }
+.fold { margin-left: auto; line-height: 1.2; padding: 0.3rem 0.55rem; }
+.folded { grid-template-columns: auto minmax(0, 1fr); }
+.side nav { overflow-y: auto; padding: 0 0.75rem 2rem; display: grid; gap: 0.9rem; align-content: start; }
 .side h2, .progress { font-size: 0.8rem; color: var(--soft); padding: 0 0.5rem; }
+.side summary { display: flex; align-items: center; justify-content: space-between; padding: 0.3rem 0.5rem 0.3rem 0; border-radius: 6px; cursor: pointer; list-style: none; }
+.side summary::-webkit-details-marker { display: none; }
+.side summary::after { content: ''; width: 0.4rem; height: 0.4rem; border: solid var(--soft); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+.side details[open] > summary::after { transform: rotate(45deg); }
+.side summary:hover { background: var(--patina-wash); }
 .progress progress { display: block; width: 100%; height: 6px; margin-top: 0.4rem; accent-color: var(--patina); }
 .side ol, .side ul { list-style: none; padding: 0; }
 .side li a {
@@ -117,7 +124,13 @@ mark { background: color-mix(in srgb, var(--rust) 28%, transparent); color: inhe
   .cm-editor { height: auto; }
   .output { flex: none; min-height: 12rem; }
 }
+@media (min-width: 46.01rem) {
+  .folded .brand { flex-direction: column; padding: 1rem 0.6rem; }
+  .folded .brand strong, .folded .side nav { display: none; }
+  .folded .fold { margin: 0; }
+}
 @media (max-width: 46rem) {
+  .fold { display: none; }
   .app { display: block; height: auto; }
   .side { position: sticky; top: 0; z-index: 2; background: var(--page); border-right: 0; border-bottom: 1px solid var(--line); }
   .brand { padding: 0.6rem 1rem; }
