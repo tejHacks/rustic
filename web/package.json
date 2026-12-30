@@ -1,0 +1,31 @@
+{
+  "name": "rustic-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "wasm": "cargo build -p life --release --target wasm32-unknown-unknown && cp ../target/wasm32-unknown-unknown/release/life.wasm public/life.wasm",
+    "dev": "npm run wasm && vite",
+    "build": "npm run wasm && tsc && vite build",
+    "build:hosted": "npm run wasm && tsc && vite build --mode hosted --outDir dist-hosted && cargo run --release --manifest-path ../Cargo.toml -p rustic -- --export dist-hosted",
+    "test": "node --test src/hosted.test.ts"
+  },
+  "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-rust": "^6.0.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@lezer/highlight": "^1.2.5",
+    "codemirror": "^6.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

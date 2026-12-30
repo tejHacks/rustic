@@ -1,0 +1,8 @@
+/target
+node_modules
+/web/dist
+/web/dist-hosted
+.firebase/
+*-debug.log
+/web/public/life.wasm
+.DS_Store

@@ -1,0 +1,8 @@
+[package]
+name = "life"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+# cdylib becomes the .wasm file; rlib lets `cargo test` use it as normal Rust.
+crate-type = ["cdylib", "rlib"]

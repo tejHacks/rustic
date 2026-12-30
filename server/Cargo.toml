@@ -1,0 +1,17 @@
+[package]
+name = "rustic"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+axum = "0.8"
+seek = { path = "../projects/seek" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+tower-http = { version = "0.6", features = ["fs"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
