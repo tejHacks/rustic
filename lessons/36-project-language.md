@@ -1,7 +1,7 @@
 # Project: Your own language
 stage: Advanced
 learn: Turn text into tokens, tokens into a tree, and a tree into results
-learn: Bring together enums, `Box`, `Result`, lifetimes, iterators and maps
+learn: Bring together enums, `Box`, `Result`, iterators and maps
 learn: Finish the course with something real
 
 The last project. You'll write an interpreter: a program that runs programs. It understands this:
