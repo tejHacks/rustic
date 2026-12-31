@@ -14,7 +14,8 @@ const COMPILE_LIMIT: Duration = Duration::from_secs(30);
 const RUN_LIMIT: Duration = Duration::from_secs(5);
 const MAX_OUTPUT: u64 = 64 * 1024;
 /// Compiling is heavy, so only a few run at once and the rest wait their turn.
-static SLOTS: Semaphore = Semaphore::const_new(4);
+/// The tests compile hundreds of programs, so they may use more.
+static SLOTS: Semaphore = Semaphore::const_new(if cfg!(test) { 8 } else { 4 });
 
 #[derive(Debug, Clone, Copy, Default, Deserialize)]
 #[serde(rename_all = "lowercase")]

@@ -1,91 +1,110 @@
-import { useState } from 'react'
-import { HOSTED, runCode, type Lesson, type Output } from './api'
-import { Editor } from './Editor'
+import { useRef, useState } from 'react'
+import type { Lesson } from './api'
+import { Bench } from './Bench'
+import { Blocks } from './Blocks'
+import { Code } from './Code'
 import { Inline } from './Inline'
-import { useStored } from './storage'
 
 type Link = { id: string; title: string }
-type Props = { lesson: Lesson; number: number; previous?: Link; next: Link; onDone: () => void }
+type Props = {
+  lesson: Lesson
+  /** 0 is the lesson itself, 1 the first exercise, and so on. */
+  step: number
+  passed: string[]
+  previous?: Link
+  next: Link
+  onPassed: (key: string) => void
+}
 
-export function LessonPage({ lesson, number, previous, next, onDone }: Props) {
-  const [draft, setDraft] = useStored<string | null>(`rustic:code:${lesson.id}`, null)
-  const [version, setVersion] = useState(0)
-  const [running, setRunning] = useState(false)
-  const [output, setOutput] = useState<Output>()
-  const [problem, setProblem] = useState('')
-  const code = draft ?? lesson.code
+/** How a passed exercise is remembered, such as `03-types/1`. */
+export const exerciseKey = (lesson: Lesson, step: number) => `${lesson.id}/${step}`
 
-  async function run(mode: 'run' | 'test') {
-    if (running) return
-    setRunning(true)
-    setProblem('')
-    try {
-      const result = await runCode(code, mode)
-      setOutput(result)
-      if (result.success) onDone()
-    } catch (e) {
-      setOutput(undefined)
-      setProblem((e as Error).message)
-    } finally {
-      setRunning(false)
-    }
+export function LessonPage({ lesson, step, passed, previous, next, onPassed }: Props) {
+  const bench = useRef<HTMLDivElement>(null)
+  const samples = lesson.blocks.filter((b) => b.kind === 'code').map((b) => b.code)
+  const [opened, setOpened] = useState<{ code: string; time: number; from: HTMLElement }>()
+
+  const exercise = lesson.exercises[step - 1]
+  const last = step === lesson.exercises.length
+  const onward = last
+    ? { href: `#/${next.id}`, label: `Next: ${next.title}` }
+    : { href: `#/${lesson.id}/${step + 1}`, label: exercise ? `Exercise ${step + 1}` : lesson.project ? 'Start building' : 'Start the exercises' }
+  const back = exercise
+    ? { href: step === 1 ? `#/${lesson.id}` : `#/${lesson.id}/${step - 1}`, label: step === 1 ? 'Back to the lesson' : `Exercise ${step - 1}` }
+    : previous && { href: `#/${previous.id}`, label: previous.title }
+
+  function open(code: string, from: HTMLElement) {
+    setOpened({ code, time: Date.now(), from })
+    // On a narrow screen the editor is below the text.
+    requestAnimationFrame(() => bench.current?.scrollIntoView({ block: 'nearest' }))
   }
 
-  function reset() {
-    setDraft(null)
-    setOutput(undefined)
-    setVersion(version + 1)
-  }
-
-  const status = running
-    ? 'Compiling…'
-    : !output
-      ? 'Output'
-      : !output.compiled
-        ? "Didn't compile. Read the first error; it usually says how to fix it."
-        : `${output.success ? 'Finished' : 'Stopped with an error'} · ${output.totalMs === undefined ? `compiled in ${output.compileMs} ms, ran in ${output.runMs} ms` : `took ${(output.totalMs / 1000).toFixed(1)} s`}`
+  const sample: string | undefined = opened?.code ?? samples[0]
+  // A project's brief may have no sample. Then the editor already holds the project.
+  const task = exercise ?? (sample === undefined ? lesson.exercises[0] : undefined)
+  const taskStep = step || 1
 
   return (
     <div className="lesson">
       <article>
-        <p className="count">Lesson {number}</p>
-        <h1>{lesson.title}</h1>
-        {lesson.text.map((p) => <p key={p}><Inline text={p} /></p>)}
-        <aside>
-          <h2>If you know React</h2>
-          <p><Inline text={lesson.react} /></p>
-        </aside>
-        <h2>Try this</h2>
-        <ul>{lesson.tries.map((t) => <li key={t}><Inline text={t} /></li>)}</ul>
+        <nav className="tabs" aria-label="Steps in this lesson">
+          <a href={`#/${lesson.id}`} aria-current={step === 0 ? 'step' : undefined}>{lesson.project ? 'Brief' : 'Learn'}</a>
+          {lesson.exercises.map((e, i) => (
+            <a key={e.title} href={`#/${lesson.id}/${i + 1}`} aria-current={step === i + 1 ? 'step' : undefined} title={e.title}>
+              {lesson.project ? 'Build' : `Exercise ${i + 1}`}
+              {passed.includes(exerciseKey(lesson, i + 1)) && <span className="tick" aria-label="done"> ✓</span>}
+            </a>
+          ))}
+        </nav>
+
+        {exercise ? (
+          <>
+            <p className="count">{lesson.title}</p>
+            <h1>{exercise.title}</h1>
+            <Blocks blocks={exercise.blocks} onOpen={open} />
+            {exercise.hints.map((hint, i) => (
+              <details className="help" key={hint}>
+                <summary>{exercise.hints.length > 1 ? `Hint ${i + 1}` : 'Hint'}</summary>
+                <p><Inline text={hint} /></p>
+              </details>
+            ))}
+            <details className="help">
+              <summary>Show a solution</summary>
+              <p>Try the hints first. You learn most from the part where it doesn't work yet.</p>
+              <Code code={exercise.solution} />
+            </details>
+          </>
+        ) : (
+          <>
+            <p className="count">{lesson.project ? 'Project' : 'Lesson'}</p>
+            <h1>{lesson.title}</h1>
+            <div className="goals">
+              <p>After this you can:</p>
+              <ul>{lesson.goals.map((g) => <li key={g}><Inline text={g} /></li>)}</ul>
+            </div>
+            <Blocks blocks={lesson.blocks} onOpen={open} />
+            {lesson.react && (
+              <aside>
+                <h2>If you know React</h2>
+                <p><Inline text={lesson.react} /></p>
+              </aside>
+            )}
+          </>
+        )}
+
         <nav className="steps" aria-label="Previous and next">
-          {previous && <a href={`#/${previous.id}`}>← {previous.title}</a>}
-          <a className="next" href={`#/${next.id}`}>{next.title} →</a>
+          {back && <a href={back.href}>← {back.label}</a>}
+          <a className="next" href={onward.href}>{onward.label} →</a>
         </nav>
       </article>
-      <section className="bench" aria-label="Code">
-        <div className="bar">
-          <button className="primary" disabled={running} onClick={() => run('run')} title="⌘ Enter or Ctrl Enter">Run</button>
-          {code.includes('#[test]') && <button disabled={running} onClick={() => run('test')}>Run tests</button>}
-          {code !== lesson.code && <button onClick={reset}>Undo my changes</button>}
-        </div>
-        <Editor key={version} initial={code} onChange={setDraft} onRun={() => run('run')} />
-        <div className="output" aria-live="polite" data-state={output && !running ? (output.success ? 'good' : 'bad') : undefined}>
-          <p className="status">{status}</p>
-          {problem && <pre className="error">{problem}</pre>}
-          {output && !running && (
-            <>
-              {output.stdout && <pre>{output.stdout}</pre>}
-              {output.stderr && <pre className="error">{output.stderr}</pre>}
-            </>
-          )}
-          {!output && !running && !problem && (
-            <p className="hint">
-              Press Run to compile this with the real Rust compiler.
-              {HOSTED && <> Your code is sent to the <a href="https://play.rust-lang.org">Rust Playground</a> to run, so leave out anything private.</>}
-            </p>
-          )}
-        </div>
-      </section>
+
+      <div className="bench-side" ref={bench}>
+        {task ? (
+          <Bench key={taskStep} id={exerciseKey(lesson, taskStep)} original={task.start} exercise={task} next={exercise && onward} onPassed={() => onPassed(exerciseKey(lesson, taskStep))} />
+        ) : (
+          <Bench key={opened?.time ?? 0} id={`${lesson.id}/sample-${samples.indexOf(sample)}`} original={sample} autoRun={!!opened} onBack={opened && (() => opened.from.scrollIntoView({ block: 'center' }))} />
+        )}
+      </div>
     </div>
   )
 }

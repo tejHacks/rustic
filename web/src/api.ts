@@ -4,10 +4,31 @@ export type Lesson = {
   id: string
   title: string
   stage: string
-  react: string
-  tries: string[]
-  text: string[]
-  code: string
+  /** A bigger build that uses the lessons before it. */
+  project: boolean
+  goals: string[]
+  react: string | null
+  blocks: Block[]
+  exercises: Exercise[]
+}
+
+export type Block =
+  | { kind: 'text' | 'heading' | 'note' | 'diagram'; text: string }
+  | { kind: 'list'; items: string[] }
+  | { kind: 'question'; text: string; answer: string }
+  | { kind: 'code'; code: string; output: string; fails: boolean }
+
+export type Exercise = {
+  title: string
+  blocks: Block[]
+  hints: string[]
+  start: string
+  solution: string
+  /** What the program must print, for exercises without checks. */
+  prints: string | null
+  checks: string[]
+  /** Rust tests, one for each check, that go under the learner's code. */
+  tests: string
 }
 
 export type Output = {

@@ -8,7 +8,7 @@
     "dev": "npm run wasm && vite",
     "build": "npm run wasm && tsc && vite build",
     "build:hosted": "npm run wasm && tsc && vite build --mode hosted --outDir dist-hosted && cargo run --release --manifest-path ../Cargo.toml -p rustic -- --export dist-hosted",
-    "test": "node --test src/hosted.test.ts"
+    "test": "node --test 'src/*.test.ts'"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",

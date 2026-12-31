@@ -35,10 +35,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-/// Saves the lessons, and the code that Seek searches, as files any web host can serve.
+/// Saves the lessons, and the text that Seek searches, as files any web host can serve.
 fn export(root: &Path, lessons: &[lessons::Lesson], folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
     let mut sources = Vec::new();
-    for path in seek::files(root, Some("rs"))? {
+    for path in seek::files(&root.join("lessons"), Some("md"))? {
         sources.push((path.strip_prefix(root)?.display().to_string(), std::fs::read_to_string(&path)?));
     }
     std::fs::write(folder.join("lessons.json"), serde_json::to_string(lessons)?)?;

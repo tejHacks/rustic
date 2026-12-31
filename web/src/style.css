@@ -67,17 +67,50 @@ button.primary { background: var(--rust); border-color: var(--rust); color: var(
 .side small { color: var(--soft); font-weight: 400; }
 main { min-width: 0; overflow-y: auto; }
 
-.lesson { display: grid; grid-template-columns: minmax(18rem, 2fr) minmax(0, 3fr); min-height: 100%; }
-article { padding: 2rem; display: grid; gap: 1rem; align-content: start; }
+.lesson { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); min-height: 100%; }
+article { padding: 1.25rem 2rem 2rem; display: grid; gap: 1rem; align-content: start; }
 article p, article li { max-width: 62ch; }
 article ul { padding-left: 1.2rem; display: grid; gap: 0.5rem; }
 .count { color: var(--soft); font-size: 0.9rem; margin-bottom: -0.75rem; }
+article > h2 { font-size: 1.25rem; margin-top: 1rem; line-height: 1.3; }
+article > * { min-width: 0; }
 aside { background: var(--patina-wash); border-radius: 8px; padding: 1rem; }
+aside.note { background: none; border: 1px solid var(--line); }
 aside h2 { color: var(--patina); }
+.goals ul { margin-top: 0.4rem; }
 aside code { background: none; padding: 0; font-weight: 600; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 1px solid var(--line); font-size: 0.9rem; margin-bottom: 0.5rem; }
+.tabs a { color: var(--soft); text-decoration: none; padding: 0.4rem 0.6rem; margin-bottom: -1px; border-bottom: 2px solid transparent; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current] { color: var(--ink); font-weight: 600; border-color: var(--rust); }
+
+.sample { margin: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); }
+.sample figcaption { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0.4rem 0.4rem 0.9rem; border-bottom: 1px solid var(--line); font-size: 0.8rem; color: var(--soft); }
+.sample figcaption button { font-size: 0.8rem; padding: 0.2rem 0.7rem; color: var(--ink); }
+.sample.fails figcaption span, .sample.fails .printed span { color: var(--bad); }
+article pre code { background: none; padding: 0; font-size: inherit; }
+.code, .diagram { overflow-x: auto; padding: 0.8rem 0.9rem; line-height: 1.55; font-size: 0.83rem; }
+.help .code { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.diagram { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; line-height: 1.4; }
+.printed { border-top: 1px solid var(--line); background: var(--page); padding: 0.6rem 0.9rem; }
+.printed span { font-size: 0.8rem; color: var(--soft); }
+.printed pre { font-size: 0.83rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.question, .help { border: 1px solid var(--line); border-radius: 8px; padding: 0.7rem 1rem; }
+.question summary, .help summary { cursor: pointer; max-width: 62ch; }
+.question p, .help p, .help .code { margin-top: 0.6rem; }
+
+.checks { list-style: none; padding: 0; margin-top: 0.6rem; display: grid; gap: 0.45rem; font-size: 0.92rem; }
+.checks li { display: grid; grid-template-columns: 1.3rem minmax(0, 1fr); }
+.checks li > span { color: var(--bad); font-weight: 600; }
+.checks li[data-passed='true'] > span { color: var(--patina); }
+.checks pre { margin: 0.2rem 0 0.3rem; font-size: 0.8rem; color: var(--soft); }
+.onward { display: inline-block; margin-top: 0.8rem; font-weight: 600; }
 .steps { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1rem; font-size: 0.92rem; }
 .steps .next { margin-left: auto; font-weight: 600; }
 
+.bench-side { min-width: 0; }
+.back { display: none; }
 .bench { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line); min-width: 0; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .bench .bar { padding: 0.7rem 1rem; border-bottom: 1px solid var(--line); }
@@ -119,6 +152,7 @@ mark { background: color-mix(in srgb, var(--rust) 28%, transparent); color: inhe
 
 @media (max-width: 68rem) {
   .lesson { grid-template-columns: minmax(0, 1fr); }
+  .back { display: block; margin-left: auto; }
   .bench { position: static; height: auto; border-left: 0; border-top: 1px solid var(--line); }
   .editor { flex: none; }
   .cm-editor { height: auto; }

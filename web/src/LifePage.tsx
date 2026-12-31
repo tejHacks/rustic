@@ -144,7 +144,7 @@ export function LifePage() {
       <p>
         React never copies the board. It gets a pointer from Rust and reads the cells straight out of WebAssembly memory
         on every frame. The code is in <code>projects/life</code>, and it builds on{' '}
-        <a href="#/09-structs">structs</a>, <a href="#/18-iterators">iterators</a> and <a href="#/29-unsafe">unsafe</a>.
+        <a href="#/10-structs">structs</a>, <a href="#/21-iterators">iterators</a> and <a href="#/35-unsafe">unsafe</a>.
       </p>
     </div>
   )

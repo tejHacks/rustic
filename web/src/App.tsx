@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { getLessons, type Lesson } from './api'
-import { LessonPage } from './LessonPage'
+import { exerciseKey, LessonPage } from './LessonPage'
 import { LifePage } from './LifePage'
 import { SeekPage } from './SeekPage'
 import { useStored } from './storage'
@@ -22,20 +22,22 @@ const useHash = () =>
 export function App() {
   const [lessons, setLessons] = useState<Lesson[]>([])
   const [problem, setProblem] = useState('')
-  const [done, setDone] = useStored<string[]>('rustic:done', [])
+  const [passed, setPassed] = useStored<string[]>('rustic:passed', [])
   const [menuOpen, setMenuOpen] = useState(false) // phones
   const [folded, setFolded] = useStored('rustic:folded', false) // wider screens
   const [closed, setClosed] = useStored<string[]>('rustic:closed', [])
   const main = useRef<HTMLElement>(null)
-  const page = useHash()
+  const [page, step] = useHash().split('/')
 
   useEffect(() => {
     getLessons().then(setLessons, (e: Error) => setProblem(e.message))
   }, [])
 
   const project = PROJECTS.find((p) => p.id === page)
-  // With no address, carry on from the first lesson that hasn't been run.
-  const lesson = lessons.find((l) => l.id === page) ?? lessons.find((l) => !done.includes(l.id)) ?? lessons[0]
+  const finished = (l: Lesson) => l.exercises.filter((_, i) => passed.includes(exerciseKey(l, i + 1))).length
+  const isDone = (l: Lesson) => finished(l) === l.exercises.length
+  // With no address, carry on from the first lesson that isn't finished.
+  const lesson = lessons.find((l) => l.id === page) ?? lessons.find((l) => !isDone(l)) ?? lessons[0]
   const [opened, setOpened] = useState<string>()
   if (!page && lesson && !opened) setOpened(lesson.id) // so finishing a lesson doesn't jump ahead
   const shown = page ? lesson : (lessons.find((l) => l.id === opened) ?? lesson)
@@ -45,10 +47,10 @@ export function App() {
   useEffect(() => {
     if (title) document.title = `${title} · Rustic`
     main.current?.scrollTo(0, 0)
-  }, [title])
+  }, [title, step])
 
   // Moving to a page in a closed topic opens it, so you can see where you are.
-  const topic = project ? 'Projects' : shown?.stage
+  const topic = project ? 'Built with Rust' : shown?.stage
   useEffect(() => {
     if (topic && closed.includes(topic)) setClosed(closed.filter((t) => t !== topic))
   }, [current])
@@ -65,7 +67,8 @@ export function App() {
   if (!shown) return <p className="problem">Loading lessons…</p>
 
   const at = lessons.indexOf(shown)
-  const finished = lessons.filter((l) => done.includes(l.id)).length
+  const total = lessons.reduce((sum, l) => sum + l.exercises.length, 0)
+  const passedCount = lessons.reduce((sum, l) => sum + finished(l), 0)
   const link = (id: string, label: string, extra?: React.ReactNode) => (
     <li key={id}>
       <a href={`#/${id}`} aria-current={id === current ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
@@ -104,8 +107,8 @@ export function App() {
         </div>
         <nav className={menuOpen ? 'open' : ''} aria-label="Lessons and projects">
           <label className="progress">
-            {finished} of {lessons.length} lessons run
-            <progress value={finished} max={lessons.length} />
+            {passedCount} of {total} exercises done
+            <progress value={passedCount} max={total} />
           </label>
           {[...new Set(lessons.map((l) => l.stage))].map((stage) =>
             group(
@@ -113,11 +116,23 @@ export function App() {
               <ol>
                 {lessons
                   .filter((l) => l.stage === stage)
-                  .map((l) => link(l.id, l.title, done.includes(l.id) && <span className="tick" aria-label="done">✓</span>))}
+                  .map((l) =>
+                    link(
+                      l.id,
+                      l.title,
+                      isDone(l) ? (
+                        <span className="tick" aria-label="done">✓</span>
+                      ) : finished(l) ? (
+                        <small>{finished(l)}/{l.exercises.length}</small>
+                      ) : (
+                        l.project && <small>Project</small>
+                      ),
+                    ),
+                  )}
               </ol>,
             ),
           )}
-          {group('Projects', <ul>{PROJECTS.map((p) => link(p.id, p.title, <small>{p.note}</small>))}</ul>)}
+          {group('Built with Rust', <ul>{PROJECTS.map((p) => link(p.id, p.title, <small>{p.note}</small>))}</ul>)}
         </nav>
       </header>
       <main ref={main}>
@@ -129,10 +144,11 @@ export function App() {
           <LessonPage
             key={shown.id}
             lesson={shown}
-            number={at + 1}
+            step={Math.min(Number(step) || 0, shown.exercises.length)}
+            passed={passed}
             previous={lessons[at - 1]}
             next={lessons[at + 1] ?? PROJECTS[0]}
-            onDone={() => done.includes(shown.id) || setDone([...done, shown.id])}
+            onPassed={(key) => passed.includes(key) || setPassed([...passed, key])}
           />
         )}
       </main>

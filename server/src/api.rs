@@ -87,13 +87,13 @@ struct SearchResponse {
     micros: u128,
 }
 
-/// Searches Rustic's own Rust code with the `seek` project.
+/// Searches the course with the `seek` project.
 async fn search(State(app): State<Arc<App>>, Query(request): Query<SearchRequest>) -> Result<Json<SearchResponse>, (StatusCode, String)> {
     let query = seek::Query::new(request.q.trim()).ok_or((StatusCode::BAD_REQUEST, "Type something to look for.".to_string()))?;
     let started = std::time::Instant::now();
     // File reading blocks, so it goes on a thread made for that.
-    let root = app.root.clone();
-    let report = tokio::task::spawn_blocking(move || seek::search(&root, &query, Some("rs")))
+    let root = app.root.join("lessons");
+    let report = tokio::task::spawn_blocking(move || seek::search(&root, &query, Some("md")))
         .await
         .map_err(|e| e.to_string())
         .and_then(|r| r.map_err(|e| e.to_string()))
@@ -157,10 +157,10 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn searches_its_own_code() {
+    async fn searches_the_course() {
         let (status, body) = send(Request::get("/api/search?q=fn%20main").header("host", "localhost"), "").await;
         assert_eq!(status, StatusCode::OK);
-        assert!(body.contains("lessons/01-hello-world.rs"));
+        assert!(body.contains("lessons/01-hello-world.md"));
         assert_eq!(send(Request::get("/api/search?q=").header("host", "localhost"), "").await.0, StatusCode::BAD_REQUEST);
     }
 }

@@ -7,7 +7,7 @@ import { tags as t } from '@lezer/highlight'
 import { basicSetup } from 'codemirror'
 import { useEffect, useEffectEvent, useRef } from 'react'
 
-const colors = HighlightStyle.define([
+export const colors = HighlightStyle.define([
   { tag: [t.keyword, t.modifier, t.operatorKeyword, t.controlKeyword], color: 'var(--code-keyword)' },
   { tag: [t.string, t.character, t.special(t.string)], color: 'var(--code-string)' },
   { tag: [t.number, t.bool], color: 'var(--code-number)' },
