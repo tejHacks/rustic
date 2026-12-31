@@ -7,7 +7,8 @@ import type { Lesson, Output, SearchResult } from './api'
 const PLAYGROUND = 'https://play.rust-lang.org/execute'
 
 async function get<T>(path: string): Promise<T> {
-  const response = await fetch(path).catch(() => undefined)
+  // Always ask if there's a newer file, so lessons match this version of the app.
+  const response = await fetch(path, { cache: 'no-cache' }).catch(() => undefined)
   if (!response?.ok) throw new Error('Check your internet connection and try again.')
   return response.json()
 }
